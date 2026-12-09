@@ -1,0 +1,8 @@
+{
+  // 把解释器钉死在 workspace 的 venv 上，避免 Pylance 去系统 Python 里找包。
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
+  // Pylance：基础类型检查即可，本章不需要 strict。
+  "python.analysis.typeCheckingMode": "basic",
+  // 让测试文件也能解析到 agentflowbot（editable 安装有时索引慢）。
+  "python.analysis.extraPaths": ["${workspaceFolder}/backend/packages/harness"]
+}

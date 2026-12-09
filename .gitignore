@@ -221,3 +221,42 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# AgentFlowBot 专属（2026-12 加）
+# 上面是 GitHub 官方 Python 模板，通用条目不动；这一段只放本项目
+# 真正会产生的文件，按「谁生成 / 为什么不能进库」写。
+# ---------------------------------------------------------------
+
+# 本地真配置：含密钥或本地路径；只让 *.example.* 进库
+config.yaml
+config.yaml.bak
+
+# macOS 产物：不依赖全局 gitignore，clone 到别人机器也要挡得住
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# SQLite：消息表、会话表、checkpoint 都落在这些文件里
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+
+# 运行时数据目录：AGENTFLOWBOT_DATA_DIR 的默认值，删了可重建
+.agentflowbot/
+data/
+
+# LangGraph 本地服务缓存与临时脚本（EvoFlow 同款）
+.langgraph_api/
+temp_langgraph.py
+
+# 跑图写出的产物
+outputs/
+uploads/
+
+# 日志
+log/

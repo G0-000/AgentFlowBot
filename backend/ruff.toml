@@ -1,0 +1,13 @@
+# ruff 配置：与 EvoFlow 同款口径（240 列、py312、E/F/I/UP 四组规则）
+# 240 列是刻意的：EvoFlow 签名单行很长，88 列会把它们全拆开，反而难对照。
+
+line-length = 240
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "UP"]
+
+[lint.isort]
+# 告诉 isort：agentflowbot 是第一方包，排在第三方之后单独一组。
+# 不写这条，ruff 会把它和 langchain 混成一堆，import 顺序永远不稳定。
+known-first-party = ["agentflowbot"]

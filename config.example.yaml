@@ -1,0 +1,27 @@
+# AgentFlowBot 配置模板
+# 用法：复制为 config.yaml 后按需修改；config.yaml 不进仓库。
+# 只有 primary_model 指向的条目会被默认使用，其余留作备用/切换。
+
+primary_model: stub            # 默认模型条目名，必须是下面 models 里某个 name
+
+models:
+  # ---- 离线替身：不联网、不需要 key，01 篇所有测试都靠它 ----
+  - name: stub                 # 条目名（唯一），primary_model 引用它
+    vendor: stub               # 走 factory 里的 stub 分支
+    model: stub-1              # 占位模型 ID，stub 分支不使用
+
+  # ---- OpenAI 兼容：换 base_url 就能接 DeepSeek / GLM / Groq 等 ----
+  - name: gpt-4o-mini
+    vendor: openai             # 走 langchain_openai.ChatOpenAI 分支
+    model: gpt-4o-mini         # 真正发给厂商的模型 ID
+    base_url: https://api.openai.com/v1   # 兼容端点，注意多数厂商要带 /v1
+    api_key: ""                # 留空 → 代码从 .env 的 OPENAI_API_KEY 兜底
+    temperature: 0.2           # 采样温度，0 最稳定
+    max_tokens: 4096           # 单轮输出上限
+
+  # ---- 其他厂商示例，用的时候取消注释 ----
+  # - name: deepseek
+  #   vendor: openai
+  #   model: deepseek-chat
+  #   base_url: https://api.deepseek.com/v1
+  #   api_key: ""

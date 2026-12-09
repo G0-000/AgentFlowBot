@@ -1,0 +1,21 @@
+[project]
+name = "agentflowbot-harness"
+version = "0.1.0"
+description = "AgentFlowBot 核心：配置、模型、Agent 图"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.12.0",
+    "pyyaml>=6.0.3",
+    "langchain>=1.2.3",
+    "langgraph>=1.0.6,<1.0.10",
+    "langchain-core>=1.0",
+]
+
+[[tool.uv.index]]
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
+
+# 命令入口：装好后 venv/bin 里出现 `agentflowbot`。
+# 与 EvoFlow 的 `evoflow = "evoflow.cli.main:main"` 同构。
+[project.scripts]
+agentflowbot = "agentflowbot.cli.main:main"

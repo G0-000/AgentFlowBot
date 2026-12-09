@@ -1,0 +1,40 @@
+# backend/ 自己的忽略规则。根 .gitignore 已覆盖通用 Python 条目，
+# 这里只放「在 backend/ 里生成」的东西。
+
+# Python 缓存与构建产物
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# 测试与检查缓存
+.coverage
+.coverage.*
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+
+# 虚拟环境（uv 建在 backend/.venv）
+.venv
+venv/
+
+# 本地真配置；仓库根也有一份同名文件
+config.yaml
+
+# LangGraph 本地服务
+.langgraph_api/
+
+# SQLite：消息表 / 会话表 / checkpoint
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# 运行时数据与产物
+data/
+outputs/
+uploads/
+log/

@@ -33,15 +33,6 @@ def create_message_table(conn: sqlite3.Connection | None = None) -> None:
     db.commit()
 
 
-def _next_seq(db: sqlite3.Connection, thread_id: str) -> int:
-    """取当前会话最大 seq 再 +1；空会话从 1 开始。调用方必须已持锁。"""
-    row = db.execute(
-        "SELECT COALESCE(MAX(seq), 0) FROM chat_messages WHERE thread_id = ?",
-        (thread_id,),
-    ).fetchone()
-    return int(row[0]) + 1
-
-
 def append_message(
     thread_id: str,
     role: str,
@@ -49,17 +40,31 @@ def append_message(
     *,
     conn: sqlite3.Connection | None = None,
 ) -> int:
-    """追加一条消息，返回它的 seq。role 由调用方保证合法。"""
+    """追加一条消息，返回它的 seq。role 由调用方保证合法。
+
+    为什么「算 seq」和「插入」必须写成同一条 SQL：
+        先 SELECT MAX(seq) 再 INSERT 是两步。进程内靠 _lock 串行没问题，
+        但另一个进程（另开一个终端跑 CLI）可能在同一瞬间读到同一个 MAX，
+        两条消息抢同一个 (thread_id, seq) → IntegrityError，其中一条直接丢失。
+        实测 10 进程 × 40 条会丢 8 条。
+        INSERT ... SELECT ... RETURNING seq 是一条语句，SQLite 把它当成一个
+        隐式写事务，跨进程自然排队，不会撞主键。
+        EvoFlow 的等价做法是 run_db_transaction() 里的 BEGIN IMMEDIATE + 忙等重试；
+        本章只有单条语句，不需要重试循环。
+
+    RETURNING 需要 SQLite ≥ 3.35（本机 3.53.1，Python 3.12 自带即可）。
+    """
     db = conn or get_db()
-    with db_connection_lock():          # 算 seq 和插入必须在同一个临界区
-        seq = _next_seq(db, thread_id)
-        db.execute(
+    with db_connection_lock():          # 进程内串行：别让两个线程同时碰这条连接
+        row = db.execute(
             "INSERT INTO chat_messages (thread_id, seq, role, content, created_at)"
-            " VALUES (?, ?, ?, ?, ?)",
-            (thread_id, seq, role, content, time.time()),
-        )
+            " SELECT ?, COALESCE(MAX(seq), 0) + 1, ?, ?, ?"
+            " FROM chat_messages WHERE thread_id = ?"
+            " RETURNING seq",           # 直接把刚落库的 seq 取回，省掉第二次查询
+            (thread_id, role, content, time.time(), thread_id),
+        ).fetchone()
         db.commit()
-    return seq
+    return int(row[0])
 
 
 def list_messages(
